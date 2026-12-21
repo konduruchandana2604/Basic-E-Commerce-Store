@@ -1,0 +1,23 @@
+{% extends 'shop/base.html' %}
+{% block title %}{{ product.name }} | Morrow Supply{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'shop:home' %}">Shop</a><span>/</span><span>{{ product.name }}</span></div>
+<section class="detail-layout">
+  <div class="detail-image-wrap">
+    {% if product.image_url %}<img class="detail-image" src="{{ product.image_url }}" alt="{{ product.name }}">{% else %}<div class="product-placeholder detail-placeholder">MS</div>{% endif %}
+  </div>
+  <div class="detail-copy">
+    <p class="eyebrow">{{ product.category|default:'Everyday goods' }}</p>
+    <h1>{{ product.name }}</h1>
+    <p class="detail-price">${{ product.price }}</p>
+    <div class="detail-rule"></div>
+    <p class="detail-description">{{ product.description|linebreaksbr }}</p>
+    <p class="stock-note">{% if product.stock > 0 %}In stock · {{ product.stock }} available{% else %}Currently out of stock{% endif %}</p>
+    <form action="{% url 'shop:cart_add' product.pk %}" method="post">
+      {% csrf_token %}<input type="hidden" name="next" value="{% url 'shop:cart' %}">
+      <button class="button button-dark button-wide" type="submit" {% if product.stock == 0 %}disabled{% endif %}>{% if product.stock == 0 %}Sold out{% else %}Add to bag <span>${{ product.price }}</span>{% endif %}</button>
+    </form>
+    <p class="detail-footnote">Thoughtfully chosen. Ready to ship.</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'shop/base.html' %}
+{% block title %}Your Bag | Morrow Supply{% endblock %}
+{% block content %}
+<section class="page-section narrow-section">
+  <div class="page-title-row"><div><p class="eyebrow">Your selection</p><h1>Your bag <span class="title-count">({{ items|length }})</span></h1></div><a class="back-link" href="{% url 'shop:home' %}#products">Continue shopping <span>↗</span></a></div>
+  {% if items %}
+    <div class="cart-layout">
+      <div class="cart-items">
+        {% for item in items %}
+          <article class="cart-item">
+            <a class="cart-thumb" href="{{ item.product.get_absolute_url }}">{% if item.product.image_url %}<img src="{{ item.product.image_url }}" alt="">{% else %}<span>MS</span>{% endif %}</a>
+            <div class="cart-product"><p class="product-category">{{ item.product.category }}</p><h2><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h2><span>${{ item.product.price }} each</span></div>
+            <form class="quantity-form" action="{% url 'shop:cart_update' item.product.pk %}" method="post">{% csrf_token %}<label class="visually-hidden" for="qty-{{ item.product.pk }}">Quantity for {{ item.product.name }}</label><input id="qty-{{ item.product.pk }}" name="quantity" type="number" min="1" max="{{ item.product.stock }}" value="{{ item.quantity }}"><button type="submit" aria-label="Update quantity">Update</button></form>
+            <div class="cart-line-total">${{ item.line_total }}<form action="{% url 'shop:cart_remove' item.product.pk %}" method="post">{% csrf_token %}<button class="remove-button" type="submit">Remove</button></form></div>
+          </article>
+        {% endfor %}
+      </div>
+      <aside class="order-summary"><p class="eyebrow">Order summary</p><div class="summary-line"><span>Subtotal</span><strong>${{ total }}</strong></div><div class="summary-line"><span>Shipping</span><span>Calculated at checkout</span></div><div class="summary-line summary-total"><span>Total</span><strong>${{ total }}</strong></div><a class="button button-dark button-wide" href="{% url 'shop:checkout' %}">Continue to checkout <span>→</span></a><p class="secure-note">Shipping and taxes confirmed before placing your order.</p></aside>
+    </div>
+  {% else %}
+    <div class="empty-state cart-empty"><div class="empty-mark">—</div><h2>Your bag is taking a breather.</h2><p>Find something useful to bring home.</p><a class="button button-dark" href="{% url 'shop:home' %}#products">Browse the collection <span>↗</span></a></div>
+  {% endif %}
+</section>
+{% endblock %}

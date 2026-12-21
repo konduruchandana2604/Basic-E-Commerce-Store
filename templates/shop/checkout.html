@@ -1,0 +1,18 @@
+{% extends 'shop/base.html' %}
+{% block title %}Checkout | Morrow Supply{% endblock %}
+{% block content %}
+<section class="page-section narrow-section">
+  <div class="page-title-row"><div><p class="eyebrow">Almost yours</p><h1>Checkout</h1></div><a class="back-link" href="{% url 'shop:cart' %}">← Back to bag</a></div>
+  <div class="checkout-layout">
+    <form class="checkout-form" method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      <h2>Shipping details</h2>
+      {% for field in form %}<div class="field-wrap"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+      <button class="button button-dark button-wide" type="submit">Place order <span>${{ total }}</span></button>
+      <p class="secure-note">Demo checkout: no payment is collected.</p>
+    </form>
+    <aside class="checkout-summary"><p class="eyebrow">In your bag</p>{% for item in items %}<div class="checkout-item"><span class="checkout-qty">{{ item.quantity }}</span><span>{{ item.product.name }}</span><strong>${{ item.line_total }}</strong></div>{% endfor %}<div class="summary-line summary-total"><span>Total</span><strong>${{ total }}</strong></div></aside>
+  </div>
+</section>
+{% endblock %}
